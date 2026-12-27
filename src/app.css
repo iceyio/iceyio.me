@@ -9,7 +9,7 @@
 
 @theme {
 	--font-sans: 'Chakra Petch', sans-serif;
-	--color-fog: #a9bac1;
-	--color-ink: #131c20;
-	--color-rust: #7a2700;
+	--color-dark: #000;
+	--color-warm: #d9a88c;
+	--color-lit: #ffb13b;
 }
