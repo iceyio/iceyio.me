@@ -1,5 +1,3 @@
-@import 'tailwindcss';
-
 @font-face {
 	font-family: 'Chakra Petch';
 	src: url('./lib/chakra-petch-bold.woff2') format('woff2');
@@ -7,9 +5,100 @@
 	font-display: swap;
 }
 
-@theme {
-	--font-sans: 'Chakra Petch', sans-serif;
-	--color-dark: #000;
-	--color-warm: #d9a88c;
-	--color-lit: #ffb13b;
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	background: #000;
+	color: #d9a88c;
+	font: 700 1.125rem / 1.5556 'Chakra Petch', sans-serif;
+	-webkit-text-size-adjust: 100%;
+}
+
+main {
+	margin-inline: auto;
+	display: flex;
+	min-height: 100vh;
+	min-height: 100dvh;
+	max-width: 80rem;
+	flex-direction: column;
+	justify-content: center;
+	gap: 1.5rem;
+	padding: 2rem 0.5rem;
+}
+
+#meter {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1024 / 380;
+}
+
+.bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 2.5rem;
+	padding-inline: 0.75rem;
+}
+
+h1 {
+	font-size: 1.5rem;
+	line-height: 2rem;
+	font-weight: 700;
+}
+
+nav {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 1.25rem;
+}
+
+nav a {
+	display: flex;
+	min-height: 2.75rem;
+	align-items: center;
+	gap: 0.5rem;
+	color: inherit;
+	text-decoration: none;
+	outline-offset: 3px;
+	outline-color: #ffb13b;
+}
+
+@media (hover: hover) {
+	nav a:hover {
+		color: #ffb13b;
+	}
+}
+
+nav a:focus-visible {
+	outline: 3px solid #ffb13b;
+}
+
+nav svg {
+	display: block;
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: currentColor;
+}
+
+@media (min-width: 40rem) {
+	main {
+		gap: 2rem;
+		padding-inline: 2rem;
+	}
+
+	.bar {
+		padding-inline: 1rem;
+	}
+
+	nav {
+		column-gap: 1.75rem;
+	}
 }

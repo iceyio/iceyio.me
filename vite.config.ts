@@ -1,17 +1,61 @@
-import adapter from '@sveltejs/adapter-static';
-import { sveltekit } from '@sveltejs/kit/vite';
-import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+function inlineSingleFile(): Plugin {
+	return {
+		name: 'inline-single-file',
+		apply: 'build',
+		enforce: 'post',
+		transformIndexHtml: {
+			order: 'post',
+			handler(html, ctx) {
+				const bundle = ctx.bundle;
+				if (!bundle) return html;
+
+				for (const [name, entry] of Object.entries(bundle)) {
+					if (entry.type === 'asset' && name.endsWith('.css')) {
+						const css =
+							typeof entry.source === 'string'
+								? entry.source
+								: new TextDecoder().decode(entry.source);
+						const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+						const linkRe = new RegExp(`<link\\s+[^>]*href="[^"]*${escapedName}"[^>]*>`);
+						if (linkRe.test(html)) {
+							html = html.replace(linkRe, () => `<style>${css.trim()}</style>`);
+							delete bundle[name];
+						}
+					} else if (entry.type === 'chunk' && entry.isEntry) {
+						const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+						const scriptRe = new RegExp(
+							`<script\\s+[^>]*src="[^"]*${escapedName}"[^>]*><\\/script>`
+						);
+						if (scriptRe.test(html)) {
+							const code = entry.code
+								.trim()
+								.replace(/export\s*\{\s*\}\s*;?\s*$/, '')
+								.replace(/<\/script/gi, '<\\/script');
+							// Vite hoists module scripts into <head>; place classic script before </body> so #meter exists before First Paint.
+							html = html.replace(scriptRe, '');
+							html = html.replace(/<\/body>/i, () => `<script>(()=>{${code}})()</script>\n\t</body>`);
+							delete bundle[name];
+						}
+					}
+				}
+
+				return html;
+			}
+		}
+	};
+}
 
 export default defineConfig({
-	plugins: [
-		tailwindcss(),
-		sveltekit({
-			adapter: adapter(),
-			// One page, so ship its JS and CSS inside the HTML.
-			output: { bundleStrategy: 'inline' }
-		})
-	],
-	// Embed the font too. Inlined CSS would otherwise point at the wrong path for it.
-	build: { assetsInlineLimit: 8192 }
+	publicDir: 'static',
+	plugins: [inlineSingleFile()],
+	build: {
+		outDir: 'build',
+		emptyOutDir: true,
+		assetsInlineLimit: 8192,
+		cssCodeSplit: false,
+		modulePreload: false,
+		target: 'es2020'
+	}
 });
